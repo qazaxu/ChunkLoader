@@ -19,9 +19,15 @@ jobs:
       - name: Build plugin
         run: |
           unzip ChunkLoader-Paper-26.2-source.zip -d source
+          mkdir -p source/ChunkLoader/src/src
+          mv source/ChunkLoader/src/main source/ChunkLoader/src/src/main
           mvn -f source/ChunkLoader/src/pom.xml clean package
+          JAR=source/ChunkLoader/src/target/chunkloader-1.0.0.jar
+          test -s "$JAR"
+          jar tf "$JAR" | grep -q 'ru/server/chunkloader/ChunkLoaderPlugin.class'
+          jar tf "$JAR" | grep -q 'plugin.yml'
 
       - uses: actions/upload-artifact@v4
         with:
           name: ChunkLoader
-          path: source/ChunkLoader/src/target/*.jar
+          path: source/ChunkLoader/src/target/chunkloader-1.0.0.jar
